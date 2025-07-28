@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${group != null && group.id != null ? 'Edit Group' : 'Add Group'}">Group Form - Message Distribution Service</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --warning-color: #f8961e;
+            --info-color: #4895ef;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-color: #dee2e6;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --background-color: #f0f2f5;
+            --text-color: #333;
+            --header-bg: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --card-bg: white;
+            --nav-hover: rgba(255, 255, 255, 0.2);
+            --form-focus: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            --channel-item-hover: #f8f9fa;
+            --channel-item-selected: #e7f5ff;
+            --search-box-border: var(--border-color);
+        }
+
+        :root.dark-theme {
+            --background-color: #121212;
+            --text-color: #f0f0f0;
+            --header-bg: linear-gradient(135deg, #2a3a8c, #1f1b4a);
+            --card-bg: #1e1e1e;
+            --border-color: #444;
+            --nav-hover: rgba(255, 255, 255, 0.1);
+            --light-color: #2d2d2d;
+            --dark-color: #f0f0f0;
+            --gray-color: #aaa;
+            --form-focus: 0 0 0 3px rgba(67, 97, 238, 0.4);
+            --channel-item-hover: #2d2d2d;
+            --channel-item-selected: #233d5a;
+            --search-box-border: #444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--header-bg);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--nav-hover);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .dark-theme .back-link {
+            color: #6b9bff;
+        }
+
+        .back-link:hover {
+            background-color: #e9ecef;
+        }
+
+        .dark-theme .back-link:hover {
+            background-color: #444;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: var(--form-focus);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: var(--card-shadow);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .dark-theme .btn-secondary:hover {
+            background-color: #8a9197;
+        }
+
+        .form-footer {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .dark-theme .alert-danger {
+            background-color: #5c2a2f;
+            color: #e6b1b5;
+            border: 1px solid #8a4d55;
+        }
+
+        .channels-selection {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .channels-column {
+            flex: 1;
+        }
+
+        .channels-column h3 {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .channels-list {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .channel-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .channel-item:last-child {
+            border-bottom: none;
+        }
+
+        .channel-item:hover {
+            background-color: var(--channel-item-hover);
+        }
+
+        .channel-item.selected {
+            background-color: var(--channel-item-selected);
+            font-weight: 500;
+        }
+
+        .no-channels {
+            padding: 1rem;
+            text-align: center;
+            color: var(--gray-color);
+        }
+
+        .search-box {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--search-box-border);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        #selectedChannels {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .form-footer {
+                flex-direction: column;
+            }
+
+            .form-footer .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .channels-selection {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1 class="header-title">
+                <i class="fas fa-broadcast-tower"></i>
+                Message Distribution Service
+            </h1>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    Public
+                </a>
+                <a href="/home" class="nav-link">
+                    <i class="fas fa-chart-bar"></i>
+                    Dashboard
+                </a>
+                <a href="/channels" class="nav-link">
+                    <i class="fas fa-satellite-dish"></i>
+                    Channels
+                </a>
+                <a href="/groups" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    Groups
+                </a>
+                <button id="themeToggle" class="theme-toggle" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="nav-link" style="background: none; border: none; cursor: pointer;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="page-header">
+            <h2 class="page-title">
+                <i class="fas fa-users"></i>
+                <span th:text="${group != null && group.id != null ? 'Edit Group' : 'Add Group'}"></span>
+            </h2>
+            <a href="/groups" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Groups
+            </a>
+        </div>
+
+        <div class="card">
+            <form th:action="@{/groups/save}" th:object="${group}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                
+                <div class="form-group">
+                    <label for="name">Group Name:</label>
+                    <input type="text" id="name" th:field="*{name}" class="form-control" required />
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea id="description" th:field="*{description}" class="form-control" placeholder="Enter group description..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Channels:</label>
+                    <div class="channels-selection">
+                        <div class="channels-column">
+                            <h3>Available Channels</h3>
+                            <div class="channels-list">
+                                <div class="search-box">
+                                    <input type="text" id="channelSearch" placeholder="Search channels..." />
+                                </div>
+                                <div id="availableChannelsList">
+                                    <div th:each="channel : ${allChannels}" 
+                                         th:data-channel-id="${channel.id}"
+                                         th:data-channel-name="${channel.name}"
+                                         class="channel-item"
+                                         th:classappend="${group != null and group.channels != null and #sets.contains(group.channels, channel)} ? 'selected'">
+                                        <span th:text="${channel.name}"></span>
+                                        <small th:text="${channel.type}" style="float: right; color: #6c757d;"></small>
+                                    </div>
+                                    <div th:if="${#lists.isEmpty(allChannels)}" class="no-channels">
+                                        No channels available
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="channels-column">
+                            <h3>Selected Channels</h3>
+                            <div class="channels-list">
+                                <div id="selectedChannelsList">
+                                    <!-- Selected channels will be shown here dynamically -->
+                                </div>
+                                <div id="noSelectedChannels" class="no-channels" style="display: none;">
+                                    No channels selected
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hidden input to store selected channel IDs -->
+                    <input type="hidden" id="selectedChannels" name="channelIds" />
+                </div>
+                
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                    <ul>
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+                
+                <div class="form-footer">
+                    <a href="/groups" class="btn btn-secondary">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        <span th:text="${group != null && group.id != null ? 'Update Group' : 'Create Group'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = themeToggle.querySelector('i');
+            
+            // 检查本地存储中的主题设置
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            // 应用保存的主题或系统主题
+            if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add('dark-theme');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            // 切换主题
+            themeToggle.addEventListener('click', function() {
+                document.documentElement.classList.toggle('dark-theme');
+                
+                if (document.documentElement.classList.contains('dark-theme')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+            
+            // 监听系统主题变化
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+                // 只有在没有保存用户主题偏好时才跟随系统主题
+                if (!localStorage.getItem('theme')) {
+                    if (e.matches) {
+                        document.documentElement.classList.add('dark-theme');
+                        themeIcon.classList.remove('fa-moon');
+                        themeIcon.classList.add('fa-sun');
+                    } else {
+                        document.documentElement.classList.remove('dark-theme');
+                        themeIcon.classList.remove('fa-sun');
+                        themeIcon.classList.add('fa-moon');
+                    }
+                }
+            });
+            
+            // Channels selection functionality
+            const availableChannelsList = document.getElementById('availableChannelsList');
+            const selectedChannelsList = document.getElementById('selectedChannelsList');
+            const noSelectedChannels = document.getElementById('noSelectedChannels');
+            const selectedChannelsInput = document.getElementById('selectedChannels');
+            const channelSearch = document.getElementById('channelSearch');
+            
+            // Initialize selected channels
+            const selectedChannelIds = new Set();
+            
+            // Add click handlers to available channels
+            availableChannelsList.addEventListener('click', function(e) {
+                const channelItem = e.target.closest('.channel-item');
+                if (channelItem) {
+                    const channelId = channelItem.dataset.channelId;
+                    const channelName = channelItem.dataset.channelName;
+                    
+                    if (selectedChannelIds.has(channelId)) {
+                        // Deselect channel
+                        selectedChannelIds.delete(channelId);
+                        channelItem.classList.remove('selected');
+                        removeSelectedChannel(channelId);
+                    } else {
+                        // Select channel
+                        selectedChannelIds.add(channelId);
+                        channelItem.classList.add('selected');
+                        addSelectedChannel(channelId, channelName);
+                    }
+                    
+                    updateSelectedChannelsInput();
+                    updateNoSelectedChannelsDisplay();
+                }
+            });
+            
+            // Add selected channels from existing group
+            document.querySelectorAll('.channel-item.selected').forEach(item => {
+                const channelId = item.dataset.channelId;
+                const channelName = item.dataset.channelName;
+                selectedChannelIds.add(channelId);
+                addSelectedChannel(channelId, channelName);
+                updateNoSelectedChannelsDisplay();
+            });
+            
+            // Update hidden input field
+            function updateSelectedChannelsInput() {
+                selectedChannelsInput.value = Array.from(selectedChannelIds).join(',');
+            }
+            
+            // Add a channel to the selected list
+            function addSelectedChannel(channelId, channelName) {
+                const channelElement = document.createElement('div');
+                channelElement.className = 'channel-item selected';
+                channelElement.dataset.channelId = channelId;
+                channelElement.textContent = channelName;
+                selectedChannelsList.appendChild(channelElement);
+            }
+            
+            // Remove a channel from the selected list
+            function removeSelectedChannel(channelId) {
+                const selectedItems = selectedChannelsList.querySelectorAll('.channel-item');
+                selectedItems.forEach(item => {
+                    if (item.dataset.channelId === channelId) {
+                        item.remove();
+                    }
+                });
+            }
+            
+            // Update display of "No channels selected" message
+            function updateNoSelectedChannelsDisplay() {
+                if (selectedChannelIds.size === 0) {
+                    noSelectedChannels.style.display = 'block';
+                } else {
+                    noSelectedChannels.style.display = 'none';
+                }
+            }
+            
+            // Channel search functionality
+            channelSearch.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const channelItems = availableChannelsList.querySelectorAll('.channel-item');
+                
+                channelItems.forEach(item => {
+                    const channelName = item.textContent.toLowerCase();
+                    if (channelName.includes(searchTerm)) {
+                        item.style.display = '';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Initial update
+            updateSelectedChannelsInput();
+            updateNoSelectedChannelsDisplay();
+        });
+    </script>
+</body>
+</html>

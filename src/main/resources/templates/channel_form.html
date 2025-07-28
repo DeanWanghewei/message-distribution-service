@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${channel != null && channel.id != null ? 'Edit Channel' : 'Add Channel'}">Channel Form - Message Distribution Service</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --warning-color: #f8961e;
+            --info-color: #4895ef;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-color: #dee2e6;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --background-color: #f0f2f5;
+            --text-color: #333;
+            --header-bg: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --card-bg: white;
+            --nav-hover: rgba(255, 255, 255, 0.2);
+            --form-focus: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        :root.dark-theme {
+            --background-color: #121212;
+            --text-color: #f0f0f0;
+            --header-bg: linear-gradient(135deg, #2a3a8c, #1f1b4a);
+            --card-bg: #1e1e1e;
+            --border-color: #444;
+            --nav-hover: rgba(255, 255, 255, 0.1);
+            --light-color: #2d2d2d;
+            --dark-color: #f0f0f0;
+            --gray-color: #aaa;
+            --form-focus: 0 0 0 3px rgba(67, 97, 238, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--header-bg);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--nav-hover);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .dark-theme .back-link {
+            color: #6b9bff;
+        }
+
+        .back-link:hover {
+            background-color: #e9ecef;
+        }
+
+        .dark-theme .back-link:hover {
+            background-color: #444;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: var(--form-focus);
+        }
+
+        textarea.form-control {
+            min-height: 200px;
+            resize: vertical;
+        }
+
+        .json-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-small {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-format {
+            background-color: var(--info-color);
+            color: white;
+        }
+
+        .btn-format:hover {
+            background-color: #3a7bc8;
+        }
+
+        .btn-validate {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-validate:hover {
+            background-color: #3ab0d6;
+        }
+
+        .validation-message {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .validation-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+
+        .dark-theme .validation-success {
+            background-color: #2c4d34;
+            color: #a3dba3;
+            border: 1px solid #4a7d56;
+        }
+
+        .validation-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .dark-theme .validation-error {
+            background-color: #5c2a2f;
+            color: #e6b1b5;
+            border: 1px solid #8a4d55;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: var(--card-shadow);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .dark-theme .btn-secondary:hover {
+            background-color: #8a9197;
+        }
+
+        .form-footer {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .dark-theme .alert-danger {
+            background-color: #5c2a2f;
+            color: #e6b1b5;
+            border: 1px solid #8a4d55;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .form-footer {
+                flex-direction: column;
+            }
+
+            .form-footer .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1 class="header-title">
+                <i class="fas fa-broadcast-tower"></i>
+                Message Distribution Service
+            </h1>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    Public
+                </a>
+                <a href="/home" class="nav-link">
+                    <i class="fas fa-chart-bar"></i>
+                    Dashboard
+                </a>
+                <a href="/channels" class="nav-link">
+                    <i class="fas fa-satellite-dish"></i>
+                    Channels
+                </a>
+                <a href="/groups" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    Groups
+                </a>
+                <button id="themeToggle" class="theme-toggle" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="nav-link" style="background: none; border: none; cursor: pointer;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="page-header">
+            <h2 class="page-title">
+                <i class="fas fa-satellite-dish"></i>
+                <span th:text="${channel != null && channel.id != null ? 'Edit Channel' : 'Add Channel'}"></span>
+            </h2>
+            <a href="/channels" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Channels
+            </a>
+        </div>
+
+        <div class="card">
+            <form th:action="@{/channels/save}" th:object="${channel}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                
+                <div class="form-group">
+                    <label for="name">Channel Name:</label>
+                    <input type="text" id="name" th:field="*{name}" th:value="${channel != null ? channel.name : ''}" class="form-control" required />
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="type">Authentication Type:</label>
+                            <select id="type" th:field="*{type}" class="form-control" required>
+                                <option value="">Select Type</option>
+                                <option th:each="authType : ${authTypes}" 
+                                        th:value="${authType}" 
+                                        th:text="${authType}"
+                                        th:selected="${channel != null and channel.type == authType}">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="authContent">
+                        <i class="fas fa-code"></i> Authentication Content (JSON):
+                    </label>
+                    <textarea id="authContent" th:field="*{authContent}" th:text="${channel != null ? channel.authContent : ''}" class="form-control" placeholder='{"key": "value", "another_key": "another_value"}'></textarea>
+                    <div class="json-actions">
+                        <button type="button" id="formatJsonBtn" class="btn-small btn-format">
+                            <i class="fas fa-indent"></i> Format JSON
+                        </button>
+                        <button type="button" id="validateJsonBtn" class="btn-small btn-validate">
+                            <i class="fas fa-check-circle"></i> Validate JSON
+                        </button>
+                    </div>
+                    <div id="validationMessage" class="validation-message" style="display: none;"></div>
+                </div>
+                
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                    <ul>
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+                
+                <div class="form-footer">
+                    <a href="/channels" class="btn btn-secondary">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        <span th:text="${channel != null && channel.id != null ? 'Update Channel' : 'Create Channel'}"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = themeToggle.querySelector('i');
+            
+            // 检查本地存储中的主题设置
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            // 应用保存的主题或系统主题
+            if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add('dark-theme');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            // 切换主题
+            themeToggle.addEventListener('click', function() {
+                document.documentElement.classList.toggle('dark-theme');
+                
+                if (document.documentElement.classList.contains('dark-theme')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+            
+            // 监听系统主题变化
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+                // 只有在没有保存用户主题偏好时才跟随系统主题
+                if (!localStorage.getItem('theme')) {
+                    if (e.matches) {
+                        document.documentElement.classList.add('dark-theme');
+                        themeIcon.classList.remove('fa-moon');
+                        themeIcon.classList.add('fa-sun');
+                    } else {
+                        document.documentElement.classList.remove('dark-theme');
+                        themeIcon.classList.remove('fa-sun');
+                        themeIcon.classList.add('fa-moon');
+                    }
+                }
+            });
+            
+            // JSON格式化和验证功能
+            const authContentTextarea = document.getElementById('authContent');
+            const formatJsonBtn = document.getElementById('formatJsonBtn');
+            const validateJsonBtn = document.getElementById('validateJsonBtn');
+            const validationMessage = document.getElementById('validationMessage');
+            const channelForm = document.querySelector('form');
+            const typeSelect = document.getElementById('type');
+            
+            // 从后端获取默认JSON内容映射
+            const defaultJsonContent = /*[[${defaultContents}]]*/ {};
+            
+            // 监听Authentication Type选择变化
+            typeSelect.addEventListener('change', function() {
+                const selectedType = this.value;
+                // 如果用户还没有输入内容，或者内容是默认内容，则自动填充
+                if (selectedType && defaultJsonContent[selectedType]) {
+                    // 检查当前内容是否为空或者是否是默认内容
+                    const currentContent = authContentTextarea.value.trim();
+                    if (!currentContent || isDefaultContent(currentContent)) {
+                        authContentTextarea.value = defaultJsonContent[selectedType];
+                    }
+                } else if (!selectedType) {
+                    // 如果选择了"Select Type"选项，且当前内容是默认内容，则清空
+                    const currentContent = authContentTextarea.value.trim();
+                    if (isDefaultContent(currentContent)) {
+                        authContentTextarea.value = '';
+                    }
+                }
+            });
+            
+            // 判断内容是否为默认内容的函数
+            function isDefaultContent(content) {
+                return Object.values(defaultJsonContent).includes(content);
+            }
+            
+            // 格式化JSON
+            formatJsonBtn.addEventListener('click', function() {
+                try {
+                    const content = authContentTextarea.value;
+                    if (content.trim() === '') {
+                        showValidationMessage('Validation', 'Content is empty', 'error');
+                        return;
+                    }
+                    
+                    const parsed = JSON.parse(content);
+                    authContentTextarea.value = JSON.stringify(parsed, null, 2);
+                    showValidationMessage('Formatting', 'JSON formatted successfully', 'success');
+                } catch (e) {
+                    showValidationMessage('Formatting Error', e.message, 'error');
+                }
+            });
+            
+            // 验证JSON
+            validateJsonBtn.addEventListener('click', function() {
+                validateJsonContent();
+            });
+            
+            // 在表单提交前验证JSON
+            channelForm.addEventListener('submit', function(event) {
+                if (!validateJsonContent()) {
+                    event.preventDefault(); // 阻止表单提交
+                }
+            });
+            
+            // 验证JSON内容的函数
+            function validateJsonContent() {
+                try {
+                    const content = authContentTextarea.value;
+                    if (content.trim() === '') {
+                        // 空内容是有效的（可选字段）
+                        return true;
+                    }
+                    
+                    JSON.parse(content);
+                    showValidationMessage('Validation', 'JSON is valid', 'success');
+                    return true;
+                } catch (e) {
+                    showValidationMessage('Validation Error', e.message, 'error');
+                    return false;
+                }
+            }
+            
+            // 显示验证消息
+            function showValidationMessage(title, message, type) {
+                validationMessage.style.display = 'block';
+                validationMessage.textContent = `${title}: ${message}`;
+                
+                if (type === 'success') {
+                    validationMessage.className = 'validation-message validation-success';
+                } else {
+                    validationMessage.className = 'validation-message validation-error';
+                }
+                
+                // 3秒后自动隐藏消息
+                setTimeout(() => {
+                    validationMessage.style.display = 'none';
+                }, 3000);
+            }
+            
+            // 页面加载时，如果已选择了类型且内容为空，则填充默认内容
+            window.addEventListener('load', function() {
+                const selectedType = typeSelect.value;
+                const currentContent = authContentTextarea.value.trim();
+                
+                if (selectedType && !currentContent && defaultJsonContent[selectedType]) {
+                    authContentTextarea.value = defaultJsonContent[selectedType];
+                }
+            });
+        });
+    </script>
+</body>
+</html>

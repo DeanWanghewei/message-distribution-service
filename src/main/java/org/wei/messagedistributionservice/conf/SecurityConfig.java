@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * @author deanwanghewei@gmail.com
@@ -21,19 +22,30 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    @Value("${app.security.admin_username}")
+    private String username;
+    
+    @Value("${app.security.admin_password}")
+    private String password;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests((requests) -> requests
                         // 允许公开访问的路径
-                        .requestMatchers("/", "/public", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/", "/public", "/login", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/users/**", "/groups/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin((form) -> form
                         .loginPage("/login")
+                        .defaultSuccessUrl("/home", true)
                         .permitAll()
                 )
-                .logout((logout) -> logout.permitAll());
+                .logout((logout) -> logout
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
+                );
 
         return http.build();
     }
@@ -42,8 +54,8 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService() {
         UserDetails user = User.withDefaultPasswordEncoder()
-                .username("user")
-                .password("password") // 强烈建议在生产中加密且不硬编码！
+                .username(username)
+                .password(password) // 强烈建议在生产中加密且不硬编码！
                 .roles("USER")
                 .build();
         return new InMemoryUserDetailsManager(user);
