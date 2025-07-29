@@ -34,7 +34,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests((requests) -> requests
                         // 允许公开访问的路径
                         .requestMatchers("/", "/public", "/login", "/css/**", "/js/**", "/images/**").permitAll()
-                        .requestMatchers("/users/**", "/groups/**").authenticated()
+                        .requestMatchers("/api/messages/forward/**").permitAll()
+                        .requestMatchers("/users/**", "/groups/**", "/channels/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin((form) -> form
@@ -45,7 +46,8 @@ public class SecurityConfig {
                 .logout((logout) -> logout
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
-                );
+                )
+                .csrf(csrf -> csrf.disable()); // 禁用CSRF保护，方便API测试
 
         return http.build();
     }

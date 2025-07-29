@@ -1,4 +1,4 @@
-package org.wei.messagedistributionservice;
+package org.wei.messagedistributionservice.dao;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -27,7 +27,7 @@ public class Channel {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-    
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "channel_group",
@@ -96,11 +96,11 @@ public class Channel {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-    
+
     public Set<Group> getGroups() {
         return groups;
     }
-    
+
     public void setGroups(Set<Group> groups) {
         this.groups = groups;
     }
@@ -109,13 +109,13 @@ public class Channel {
     public void preUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-    
+
     // 验证authContent是否为有效的JSON（仅在需要时使用）
     public boolean isAuthContentValidJson() {
         if (this.authContent == null || this.authContent.trim().isEmpty()) {
             return true; // 空内容视为有效
         }
-        
+
         try {
             com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
             objectMapper.readTree(this.authContent);
@@ -124,17 +124,17 @@ public class Channel {
             return false;
         }
     }
-    
+
     public enum AuthType {
         WECHAT_WORK("{\n  \"key\": \"wechat_key\"\n}"), // 企业微信
         BARK("{\n  \"url\": \"your_bark_url\",\n  \"key\": \"your_bark_key\"\n}"); // Bark
-        
+
         private final String defaultContent;
-        
+
         AuthType(String defaultContent) {
             this.defaultContent = defaultContent;
         }
-        
+
         public String getDefaultContent() {
             return defaultContent;
         }

@@ -386,7 +386,7 @@
             </a>
         </div>
 
-        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${message}" th:class="${messageType == 'error' ? 'alert alert-error' : 'alert alert-success'}" th:text="${message}"></div>
 
         <div class="card">
             <div class="table-container">
@@ -395,7 +395,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Name</th>
-                            <th>Description</th>
+                            <th>Group Key</th>
                             <th>Channels</th>
                             <th>Created At</th>
                             <th>Updated At</th>
@@ -406,7 +406,14 @@
                         <tr th:each="group : ${groups.content}">
                             <td th:text="${group.id}"></td>
                             <td th:text="${group.name}"></td>
-                            <td th:text="${group.description}"></td>
+                            <td>
+                                <div class="group-key-cell">
+                                    <div class="group-key-text" th:title="${group.groupKey}" th:text="${group.groupKey}"></div>
+                                    <button class="copy-button" th:data-clipboard-text="${group.groupKey}">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                            </td>
                             <td>
                                 <div class="channel-list">
                                     <span th:each="channel : ${group.channels}" th:text="${channel.name}" class="channel-tag"></span>
@@ -533,6 +540,25 @@
                         themeIcon.classList.add('fa-moon');
                     }
                 }
+            });
+            
+            // 复制Group Key功能
+            const copyButtons = document.querySelectorAll('.copy-button');
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const textToCopy = this.getAttribute('data-clipboard-text');
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        // 临时显示"已复制"提示
+                        const icon = this.querySelector('i');
+                        const originalClass = icon.className;
+                        icon.className = 'fas fa-check';
+                        setTimeout(() => {
+                            icon.className = originalClass;
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                    });
+                });
             });
         });
     </script>

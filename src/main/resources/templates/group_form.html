@@ -25,9 +25,8 @@
             --card-bg: white;
             --nav-hover: rgba(255, 255, 255, 0.2);
             --form-focus: 0 0 0 3px rgba(67, 97, 238, 0.2);
-            --channel-item-hover: #f8f9fa;
-            --channel-item-selected: #e7f5ff;
-            --search-box-border: var(--border-color);
+            --channel-tag-bg: #e9ecef;
+            --channel-tag-color: #495057;
         }
 
         :root.dark-theme {
@@ -41,9 +40,8 @@
             --dark-color: #f0f0f0;
             --gray-color: #aaa;
             --form-focus: 0 0 0 3px rgba(67, 97, 238, 0.4);
-            --channel-item-hover: #2d2d2d;
-            --channel-item-selected: #233d5a;
-            --search-box-border: #444;
+            --channel-tag-bg: #444;
+            --channel-tag-color: #f0f0f0;
         }
 
         * {
@@ -193,9 +191,12 @@
             box-shadow: var(--form-focus);
         }
 
-        textarea.form-control {
-            min-height: 120px;
-            resize: vertical;
+        .form-control:read-only {
+            background-color: #f8f9fa;
+        }
+
+        .dark-theme .form-control:read-only {
+            background-color: #2d2d2d;
         }
 
         .form-row {
@@ -276,27 +277,68 @@
             border: 1px solid #8a4d55;
         }
 
-        .channels-selection {
-            display: flex;
-            gap: 2rem;
-            margin-top: 1rem;
+        .copy-group-key {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            background-color: #e9ecef;
+            color: var(--dark-color);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
         }
 
-        .channels-column {
+        .dark-theme .copy-group-key {
+            background-color: #444;
+            color: #f0f0f0;
+        }
+
+        .copy-group-key:hover {
+            background-color: #d1d1d1;
+        }
+
+        .dark-theme .copy-group-key:hover {
+            background-color: #555;
+        }
+
+        /* Channel selection styles */
+        .channel-selection {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .channel-column {
             flex: 1;
         }
 
-        .channels-column h3 {
+        .channel-column h3 {
             margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid var(--border-color);
+            color: var(--dark-color);
         }
 
-        .channels-list {
+        .channel-search {
+            margin-bottom: 1rem;
+        }
+
+        .channel-search input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .channel-list {
             border: 1px solid var(--border-color);
             border-radius: 6px;
             max-height: 300px;
             overflow-y: auto;
+            background-color: var(--card-bg);
         }
 
         .channel-item {
@@ -311,36 +353,34 @@
         }
 
         .channel-item:hover {
-            background-color: var(--channel-item-hover);
+            background-color: var(--light-color);
+        }
+
+        .dark-theme .channel-item:hover {
+            background-color: #444;
         }
 
         .channel-item.selected {
-            background-color: var(--channel-item-selected);
+            background-color: #e3f2fd;
+        }
+
+        .dark-theme .channel-item.selected {
+            background-color: #1a237e;
+        }
+
+        .channel-item .channel-name {
             font-weight: 500;
+        }
+
+        .channel-item .channel-type {
+            font-size: 0.8rem;
+            color: var(--gray-color);
         }
 
         .no-channels {
             padding: 1rem;
             text-align: center;
             color: var(--gray-color);
-        }
-
-        .search-box {
-            padding: 0.75rem;
-            border-bottom: 1px solid var(--search-box-border);
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 0.5rem;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            background-color: var(--card-bg);
-            color: var(--text-color);
-        }
-
-        #selectedChannels {
-            display: none;
         }
 
         @media (max-width: 768px) {
@@ -373,8 +413,8 @@
                 width: 100%;
                 justify-content: center;
             }
-
-            .channels-selection {
+            
+            .channel-selection {
                 flex-direction: column;
                 gap: 1rem;
             }
@@ -436,54 +476,63 @@
                 
                 <div class="form-group">
                     <label for="name">Group Name:</label>
-                    <input type="text" id="name" th:field="*{name}" class="form-control" required />
+                    <input type="text" id="name" th:field="*{name}" th:value="${group != null ? group.name : ''}" class="form-control" required />
                 </div>
                 
                 <div class="form-group">
-                    <label for="description">Description:</label>
-                    <textarea id="description" th:field="*{description}" class="form-control" placeholder="Enter group description..."></textarea>
+                    <label for="groupKey">Group Key:</label>
+                    <input type="text" id="groupKey" th:field="*{groupKey}" th:value="${group != null ? group.groupKey : ''}" class="form-control" readonly />
+                    <div th:if="${group != null && group.groupKey != null}" class="copy-group-key" th:data-clipboard-text="${group.groupKey}">
+                        <i class="fas fa-copy"></i>
+                        Copy Group Key
+                    </div>
                 </div>
                 
+                <!-- Channel Selection Section -->
                 <div class="form-group">
                     <label>Channels:</label>
-                    <div class="channels-selection">
-                        <div class="channels-column">
+                    <div class="channel-selection">
+                        <div class="channel-column">
                             <h3>Available Channels</h3>
-                            <div class="channels-list">
-                                <div class="search-box">
-                                    <input type="text" id="channelSearch" placeholder="Search channels..." />
+                            <div class="channel-search">
+                                <input type="text" id="searchAvailable" placeholder="Search channels...">
+                            </div>
+                            <div class="channel-list" id="availableChannels">
+                                <div th:if="${allChannels == null or #lists.isEmpty(allChannels)}" class="no-channels">
+                                    No channels available
                                 </div>
-                                <div id="availableChannelsList">
-                                    <div th:each="channel : ${allChannels}" 
-                                         th:data-channel-id="${channel.id}"
-                                         th:data-channel-name="${channel.name}"
-                                         class="channel-item"
-                                         th:classappend="${group != null and group.channels != null and #sets.contains(group.channels, channel)} ? 'selected'">
-                                        <span th:text="${channel.name}"></span>
-                                        <small th:text="${channel.type}" style="float: right; color: #6c757d;"></small>
-                                    </div>
-                                    <div th:if="${#lists.isEmpty(allChannels)}" class="no-channels">
-                                        No channels available
-                                    </div>
+                                <div th:each="channel : ${allChannels}" 
+                                     th:if="${group == null or !group.channels.contains(channel)}"
+                                     class="channel-item" 
+                                     th:data-id="${channel.id}"
+                                     th:data-name="${channel.name}">
+                                    <div class="channel-name" th:text="${channel.name}"></div>
+                                    <div class="channel-type" th:text="${channel.type}"></div>
                                 </div>
                             </div>
                         </div>
                         
-                        <div class="channels-column">
+                        <div class="channel-column">
                             <h3>Selected Channels</h3>
-                            <div class="channels-list">
-                                <div id="selectedChannelsList">
-                                    <!-- Selected channels will be shown here dynamically -->
+                            <div class="channel-search">
+                                <input type="text" id="searchSelected" placeholder="Search selected channels...">
+                            </div>
+                            <div class="channel-list" id="selectedChannels">
+                                <div th:each="channel : ${group != null ? group.channels : {}}" 
+                                     class="channel-item selected" 
+                                     th:data-id="${channel.id}"
+                                     th:data-name="${channel.name}">
+                                    <div class="channel-name" th:text="${channel.name}"></div>
+                                    <div class="channel-type" th:text="${channel.type}"></div>
                                 </div>
-                                <div id="noSelectedChannels" class="no-channels" style="display: none;">
+                                <div th:if="${group == null or #lists.isEmpty(group.channels)}" class="no-channels">
                                     No channels selected
                                 </div>
                             </div>
                         </div>
                     </div>
-                    
                     <!-- Hidden input to store selected channel IDs -->
-                    <input type="hidden" id="selectedChannels" name="channelIds" />
+                    <input type="hidden" id="channelIds" name="channelIds" th:value="${group != null ? #strings.listJoin(group.channels.![id], ',') : ''}" />
                 </div>
                 
                 <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
@@ -553,100 +602,90 @@
                 }
             });
             
-            // Channels selection functionality
-            const availableChannelsList = document.getElementById('availableChannelsList');
-            const selectedChannelsList = document.getElementById('selectedChannelsList');
-            const noSelectedChannels = document.getElementById('noSelectedChannels');
-            const selectedChannelsInput = document.getElementById('selectedChannels');
-            const channelSearch = document.getElementById('channelSearch');
+            // 复制Group Key功能
+            const copyButtons = document.querySelectorAll('.copy-group-key');
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const textToCopy = this.getAttribute('data-clipboard-text');
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        // 临时显示"已复制"提示
+                        const originalText = this.innerHTML;
+                        this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            this.innerHTML = originalText;
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                    });
+                });
+            });
             
-            // Initialize selected channels
-            const selectedChannelIds = new Set();
+            // Channel selection functionality
+            const availableChannels = document.getElementById('availableChannels');
+            const selectedChannels = document.getElementById('selectedChannels');
+            const channelIdsInput = document.getElementById('channelIds');
             
-            // Add click handlers to available channels
-            availableChannelsList.addEventListener('click', function(e) {
+            // Channel selection event listeners
+            availableChannels.addEventListener('click', function(e) {
                 const channelItem = e.target.closest('.channel-item');
                 if (channelItem) {
-                    const channelId = channelItem.dataset.channelId;
-                    const channelName = channelItem.dataset.channelName;
-                    
-                    if (selectedChannelIds.has(channelId)) {
-                        // Deselect channel
-                        selectedChannelIds.delete(channelId);
-                        channelItem.classList.remove('selected');
-                        removeSelectedChannel(channelId);
-                    } else {
-                        // Select channel
-                        selectedChannelIds.add(channelId);
-                        channelItem.classList.add('selected');
-                        addSelectedChannel(channelId, channelName);
-                    }
-                    
-                    updateSelectedChannelsInput();
-                    updateNoSelectedChannelsDisplay();
+                    selectChannel(channelItem);
                 }
             });
             
-            // Add selected channels from existing group
-            document.querySelectorAll('.channel-item.selected').forEach(item => {
-                const channelId = item.dataset.channelId;
-                const channelName = item.dataset.channelName;
-                selectedChannelIds.add(channelId);
-                addSelectedChannel(channelId, channelName);
-                updateNoSelectedChannelsDisplay();
+            selectedChannels.addEventListener('click', function(e) {
+                const channelItem = e.target.closest('.channel-item');
+                if (channelItem) {
+                    deselectChannel(channelItem);
+                }
             });
             
-            // Update hidden input field
-            function updateSelectedChannelsInput() {
-                selectedChannelsInput.value = Array.from(selectedChannelIds).join(',');
+            // Select a channel
+            function selectChannel(channelItem) {
+                channelItem.classList.add('selected');
+                selectedChannels.appendChild(channelItem);
+                updateChannelIds();
             }
             
-            // Add a channel to the selected list
-            function addSelectedChannel(channelId, channelName) {
-                const channelElement = document.createElement('div');
-                channelElement.className = 'channel-item selected';
-                channelElement.dataset.channelId = channelId;
-                channelElement.textContent = channelName;
-                selectedChannelsList.appendChild(channelElement);
+            // Deselect a channel
+            function deselectChannel(channelItem) {
+                channelItem.classList.remove('selected');
+                availableChannels.appendChild(channelItem);
+                updateChannelIds();
             }
             
-            // Remove a channel from the selected list
-            function removeSelectedChannel(channelId) {
-                const selectedItems = selectedChannelsList.querySelectorAll('.channel-item');
-                selectedItems.forEach(item => {
-                    if (item.dataset.channelId === channelId) {
-                        item.remove();
-                    }
-                });
+            // Update hidden input with selected channel IDs
+            function updateChannelIds() {
+                const selectedItems = selectedChannels.querySelectorAll('.channel-item');
+                const ids = Array.from(selectedItems).map(item => item.dataset.id);
+                channelIdsInput.value = ids.join(',');
             }
             
-            // Update display of "No channels selected" message
-            function updateNoSelectedChannelsDisplay() {
-                if (selectedChannelIds.size === 0) {
-                    noSelectedChannels.style.display = 'block';
-                } else {
-                    noSelectedChannels.style.display = 'none';
-                }
-            }
+            // Search functionality
+            document.getElementById('searchAvailable').addEventListener('input', function() {
+                filterChannels(this.value, availableChannels);
+            });
             
-            // Channel search functionality
-            channelSearch.addEventListener('input', function() {
-                const searchTerm = this.value.toLowerCase();
-                const channelItems = availableChannelsList.querySelectorAll('.channel-item');
+            document.getElementById('searchSelected').addEventListener('input', function() {
+                filterChannels(this.value, selectedChannels);
+            });
+            
+            function filterChannels(searchTerm, container) {
+                const items = container.querySelectorAll('.channel-item');
+                searchTerm = searchTerm.toLowerCase();
                 
-                channelItems.forEach(item => {
-                    const channelName = item.textContent.toLowerCase();
-                    if (channelName.includes(searchTerm)) {
+                items.forEach(item => {
+                    const name = item.dataset.name.toLowerCase();
+                    if (name.includes(searchTerm)) {
                         item.style.display = '';
                     } else {
                         item.style.display = 'none';
                     }
                 });
-            });
+            }
             
-            // Initial update
-            updateSelectedChannelsInput();
-            updateNoSelectedChannelsDisplay();
+            // Initialize channel IDs on page load
+            updateChannelIds();
         });
     </script>
 </body>

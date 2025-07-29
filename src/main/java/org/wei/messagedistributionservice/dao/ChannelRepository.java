@@ -1,4 +1,4 @@
-package org.wei.messagedistributionservice;
+package org.wei.messagedistributionservice.dao;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
