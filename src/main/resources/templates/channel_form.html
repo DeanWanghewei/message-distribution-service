@@ -538,7 +538,11 @@
             const typeSelect = document.getElementById('type');
             
             // 从后端获取默认JSON内容映射
-            const defaultJsonContent = /*[[${defaultContents}]]*/ {};
+            const defaultJsonContent = /*[[${defaultContents}]]*/ {
+                'WECHAT_WORK': '{\n  "key": "wechat_key"\n}',
+                'WECHAT_WORK_BOT': '{\n  "webhook": "your_wechat_work_bot_webhook_url"\n}',
+                'BARK': '{\n  "url": "your_bark_url",\n  "key": "your_bark_key"\n}'
+            };
             
             // 监听Authentication Type选择变化
             typeSelect.addEventListener('change', function() {

@@ -44,6 +44,8 @@ public class MessageClientFactory {
         switch (channel.getType()) {
             case WECHAT_WORK:
                 return new WeChatWorkClient(channel);
+            case WECHAT_WORK_BOT:
+                return new WeChatWorkBotClient(channel);
             case BARK:
                 return new BarkClient(channel);
             default:

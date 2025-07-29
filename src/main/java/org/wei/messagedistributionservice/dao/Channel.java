@@ -127,6 +127,7 @@ public class Channel {
 
     public enum AuthType {
         WECHAT_WORK("{\n  \"key\": \"wechat_key\"\n}"), // 企业微信
+        WECHAT_WORK_BOT("{\n  \"webhook\": \"your_wechat_work_bot_webhook_url\"\n}"), // 企业微信机器人
         BARK("{\n  \"url\": \"your_bark_url\",\n  \"key\": \"your_bark_key\"\n}"); // Bark
 
         private final String defaultContent;
