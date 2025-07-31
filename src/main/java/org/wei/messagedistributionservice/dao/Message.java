@@ -25,6 +25,10 @@ public class Message {
     @Column(name = "sent_at")
     private LocalDateTime sentAt;
 
+    // 添加与Group的关联关系（用于查询时获取group信息）
+    @Transient
+    private Group group;
+
     @PrePersist
     public void prePersist() {
         if (this.createdAt == null) {
@@ -92,5 +96,13 @@ public class Message {
 
     public void setSentAt(LocalDateTime sentAt) {
         this.sentAt = sentAt;
+    }
+
+    public Group getGroup() {
+        return group;
+    }
+
+    public void setGroup(Group group) {
+        this.group = group;
     }
 }
